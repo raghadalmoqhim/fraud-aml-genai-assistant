@@ -27,3 +27,7 @@ jobs:
       - name: Check Python syntax
         run: |
           python -m compileall app.py src
+      
+      - name: Build Docker image
+        run: |
+          docker build -t fraud-aml-genai-assistant .
