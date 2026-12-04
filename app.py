@@ -10,6 +10,7 @@ from src.rag_engine import (
     search_knowledge_base,
     split_into_chunks,
 )
+from src.monitoring import log_inference_metrics
 
 
 # =========================================================
@@ -21,6 +22,7 @@ REQUIRED_COLUMNS = (
     + [f"V{i}" for i in range(1, 29)]
     + ["Amount"]
 )
+OPTIONAL_COLUMNS = ["Class"]
 
 HIGH_RISK_THRESHOLD = 80
 MEDIUM_RISK_THRESHOLD = 50
@@ -224,6 +226,48 @@ def get_retrieved_context(selected_alert):
         )
     ]
 
+def validate_uploaded_data(df):
+
+    missing_columns = [
+        column
+        for column in REQUIRED_COLUMNS
+        if column not in df.columns
+    ]
+
+    if missing_columns:
+        return False, (
+            "Missing required columns: "
+            + ", ".join(missing_columns)
+        )
+
+    if df.empty:
+        return False, (
+            "The uploaded CSV does not contain "
+            "any transactions."
+        )
+
+    non_numeric_columns = [
+        column
+        for column in REQUIRED_COLUMNS
+        if not pd.api.types.is_numeric_dtype(
+            df[column]
+        )
+    ]
+
+    if non_numeric_columns:
+        return False, (
+            "These columns must contain numeric values: "
+            + ", ".join(non_numeric_columns)
+        )
+
+    if df[REQUIRED_COLUMNS].isnull().any().any():
+        return False, (
+            "The uploaded file contains missing values "
+            "in required model features."
+        )
+
+    return True, None
+
 
 # =========================================================
 # HEADER
@@ -245,7 +289,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
 # =========================================================
 # TRANSACTION UPLOAD
 # =========================================================
@@ -255,36 +298,94 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.header("Upload Transaction Data")
-
 st.write(
-    "Upload a CSV file containing transactions. "
-    "The fraud detection model will analyze each transaction "
-    "and prioritize those requiring analyst review."
+    "Upload a CSV file to score transactions and prioritize those requiring review."
+)
+
+with st.expander("View required CSV format"):
+    st.markdown(
+        """
+        Your CSV file must contain:
+
+        - `Time` — transaction time value
+        - `Amount` — transaction amount
+        - `V1` to `V28` — anonymized numerical transaction features
+
+        The optional `Class` column may also be included.
+        It represents the known fraud label and is not used
+        as an input to the prediction model.
+
+        **Batch analysis**
+
+        The application supports both small files and large
+        transaction datasets. It has been tested on more than
+        200,000 transactions in a single analysis run.
+        """
+    )
+
+template_df = pd.DataFrame(
+    columns=REQUIRED_COLUMNS
+)
+
+demo_df = pd.read_csv(
+    "demo_transactions.csv"
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.download_button(
+        label="Download Empty Template",
+        data=template_df.to_csv(index=False),
+        file_name="transaction_template.csv",
+        mime="text/csv",
+        use_container_width=True,
+    )
+
+with col2:
+    st.download_button(
+        label="Download Demo Transactions",
+        data=demo_df.to_csv(index=False),
+        file_name="demo_transactions.csv",
+        mime="text/csv",
+        use_container_width=True,
+    )
+
+st.caption(
+    "The demo file contains 20 anonymized transactions "
+    "selected to demonstrate different fraud risk levels."
 )
 
 uploaded_file = st.file_uploader(
-    "Upload transaction CSV",
+    "Choose a transaction CSV file",
     type=["csv"],
 )
 
 if uploaded_file is None:
     st.info(
-        "Upload a CSV file to begin transaction analysis."
+        "Upload a compatible CSV file to begin transaction analysis."
     )
     st.stop()
 
-uploaded_df = pd.read_csv(uploaded_file)
+uploaded_df = pd.read_csv(
+    uploaded_file
+)
+
+is_valid, validation_error = (
+    validate_uploaded_data(
+        uploaded_df
+    )
+)
+
+if not is_valid:
+    st.error(
+        validation_error
+    )
+    st.stop()
 
 st.success(
     f"{len(uploaded_df):,} transactions loaded successfully."
 )
-
-st.caption(
-    f"{len(uploaded_df):,} rows • "
-    f"{len(uploaded_df.columns)} columns"
-)
-
 
 # =========================================================
 # BATCH ANALYSIS
@@ -324,6 +425,10 @@ if analyze_clicked:
         results_df = build_results_dataframe(
             uploaded_df,
             probabilities,
+        )
+
+        log_inference_metrics(
+            results_df
         )
 
         alerts_df = (
@@ -483,9 +588,8 @@ st.markdown(
 st.header("Investigation Detail")
 
 st.write(
-    "Select a prioritized alert to review its fraud risk, "
-    "retrieve relevant AML guidance, and generate an "
-    "AI-assisted analyst summary."
+    "Select an alert to review its risk details "
+    "and AI-assisted assessment."
 )
 
 alert_lookup = alerts_df.set_index(
@@ -553,7 +657,6 @@ col4.metric(
     f"{selected_alert['transaction_amount']:.2f}",
 )
 
-
 # =========================================================
 # AML GUIDANCE
 # =========================================================
@@ -562,54 +665,53 @@ retrieved_context = get_retrieved_context(
     selected_alert
 )
 
-st.markdown("### Relevant AML Guidance")
-
-st.caption(
-    "Retrieved as contextual AML guidance. "
-    "These results are not evidence that a red flag is present."
-)
-
-if retrieved_context:
-    for result in retrieved_context:
-        chunk_lines = result["chunk"].split(
-            "\n",
-            1,
-        )
-
-        title = chunk_lines[0]
-        description = (
-            chunk_lines[1]
-            if len(chunk_lines) > 1
-            else ""
-        )
-
-        with st.container(border=True):
-            st.markdown(f"**{title}**")
-            st.write(description)
-            st.caption(
-                "Semantic similarity: "
-                f"{result['similarity']:.0%}"
-            )
-else:
-    st.info(
-        "No sufficiently relevant AML guidance "
-        "was retrieved for this alert."
+with st.expander("View retrieved AML references"):
+    st.caption(
+        "Retrieved contextual AML guidance used to support "
+        "the AI-generated analyst assessment. "
+        "These references are not evidence that a red flag is present."
     )
 
+    if retrieved_context:
+        for result in retrieved_context:
+            chunk_lines = result["chunk"].split(
+                "\n",
+                1,
+            )
+
+            title = chunk_lines[0]
+            description = (
+                chunk_lines[1]
+                if len(chunk_lines) > 1
+                else ""
+            )
+
+            with st.container(border=True):
+                st.markdown(f"**{title}**")
+                st.write(description)
+                st.caption(
+                    "Semantic similarity: "
+                    f"{result['similarity']:.0%}"
+                )
+    else:
+        st.info(
+            "No sufficiently relevant AML guidance "
+            "was retrieved for this alert."
+        )
 
 # =========================================================
-# AI ANALYST SUMMARY
+# AI ANALYST ASSESSMENT
 # =========================================================
 
-st.markdown("### AI Analyst Summary")
+st.markdown("### AI Analyst Assessment")
 
 st.caption(
-    "Generate a grounded analyst summary using "
-    "the fraud result and retrieved AML guidance."
+    "Generate an AI-assisted assessment grounded in "
+    "the fraud model result and retrieved AML context."
 )
 
 if st.button(
-    "Generate AI Analyst Summary",
+    "Generate AI Assessment",
     type="primary",
 ):
     analyst_prompt = build_analyst_prompt(
@@ -618,7 +720,7 @@ if st.button(
     )
 
     with st.spinner(
-        "Generating analyst summary..."
+        "Generating AI assessment..."
     ):
         ai_result = generate_analyst_summary(
             analyst_prompt
@@ -634,7 +736,6 @@ if st.button(
         ] = selected_alert_id
     else:
         st.error(ai_result["message"])
-
 
 # =========================================================
 # DISPLAY SAVED SUMMARY

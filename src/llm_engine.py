@@ -72,34 +72,36 @@ Retrieved AML Guidance:
 {context_text}
 
 Instructions:
-1. Write a short, professional summary for a Fraud/AML analyst.
+1. Write a concise, professional assessment for a Fraud/AML analyst.
 2. Use ONLY the fraud detection result and the retrieved AML guidance provided above.
-3. Do NOT introduce examples, explanations, scenarios, typologies, or facts that are not explicitly provided.
+3. Do NOT introduce examples, scenarios, typologies, or facts that are not explicitly provided.
 4. Do NOT infer why the transaction amount is 0.0.
 5. Do NOT claim that the transaction itself has any AML red flag unless that fact is explicitly present in the transaction data.
-6. Clearly distinguish the ML fraud score from the retrieved AML guidance.
-7. Treat retrieved AML guidance as general reference information, not evidence about this transaction.
-8. Do NOT conclude that fraud or money laundering occurred.
-9. If information is unavailable, state that additional transaction or customer context is required.
-10. Recommend manual review when the alert requires review.
+6. Treat retrieved AML guidance as contextual reference information, not evidence about this transaction.
+7. Do NOT conclude that fraud or money laundering occurred.
+8. If information is unavailable, state that additional transaction or customer context is required.
+9. Recommend manual review when the alert requires review.
+10. Keep the response brief and avoid repeating the fraud probability, risk level, or transaction amount already displayed in the dashboard.
 
-Return the response in Markdown using exactly these three section headings:
+Return the response in Markdown using exactly these two section headings:
 
-### Risk Summary
+### AML Context
 
-Write the risk summary as a short paragraph.
-
-### Relevant AML Considerations
-
-Present relevant retrieved AML guidance clearly.
-If no AML guidance was retrieved, state that no AML guidance was retrieved.
-Do not create or infer AML red flags.
+Write no more than 2 short sentences.
+Summarize only the most relevant retrieved AML guidance.
+Do not repeat the fraud probability, risk level, transaction amount, or alert status.
+Do not infer or claim that an AML red flag is present.
 
 ### Recommended Action
 
-Write the recommended action as a short paragraph.
+Write no more than 2 short sentences.
+Give the analyst a practical next step.
+Recommend manual review when required and mention any additional customer
+or transaction context that should be checked.
 
-Do not format the three section headings as bullet points or numbered items.
+Do not format the section headings as bullet points or numbered items.
+Keep the entire response concise and avoid repeating information already
+shown in the dashboard.
 """
 
     return prompt
