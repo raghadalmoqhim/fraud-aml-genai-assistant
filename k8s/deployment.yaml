@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: fraud-aml-genai-assistant
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: fraud-aml-genai-assistant
+
+  template:
+    metadata:
+      labels:
+        app: fraud-aml-genai-assistant
+
+    spec:
+      containers:
+        - name: fraud-aml-genai-assistant
+          image: ghcr.io/raghadalmoqhim/fraud-aml-genai-assistant:latest
+
+          ports:
+            - containerPort: 8501
