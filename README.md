@@ -1,48 +1,46 @@
-
-
 # Fraud & AML GenAI Assistant
 
-An end-to-end Fraud & AML analysis application that combines machine learning, retrieval-augmented generation (RAG), and generative AI to support fraud investigation workflows.
+An end-to-end fraud investigation application combining machine learning, RAG, and generative AI to support transaction risk analysis and analyst review.
 
-## Overview
+## Live Demo
 
-The application allows users to upload transaction data, score transactions using a trained Random Forest fraud detection model, prioritize high- and medium-risk alerts, retrieve relevant AML guidance, and generate an AI-assisted analyst summary.
+[Open the Streamlit App](https://fraud-aml-genai-assistant-gj2qrsf22d5n9xetf5yr3r.streamlit.app)
 
 ## Key Features
 
 - Batch fraud scoring for large transaction datasets
-- Risk classification into HIGH, MEDIUM, and LOW
-- Prioritized analyst review queue
-- Interactive Streamlit dashboard
+- HIGH, MEDIUM, and LOW risk classification
+- Prioritized fraud alerts
 - RAG-based AML guidance retrieval
-- Gemini-generated analyst summaries
-- Human-in-the-loop investigation workflow
+- Gemini-powered AI Analyst Assessment
+- Inference monitoring
+- Docker + GitHub Actions CI/CD
+- GHCR container image publishing
+- Public deployment on Streamlit Cloud
 
 ## Model Performance
 
-The Random Forest model achieved:
-
+Random Forest:
 - Precision: 0.97
 - Recall: 0.73
 - F1-score: 0.83
 - PR-AUC: 0.79
 
-The model was selected because it provided the best balance between fraud detection performance and false positives.
+Tested on more than 200,000 transactions in a single batch.
 
-## Batch Analysis
+## Application Preview
 
-The application successfully analyzed more than 283,000 transactions in batch mode during local testing.
+![Fraud & AML GenAI Assistant](assets/fraud-aml-dashboard.png)
 
 ## Tech Stack
 
-- Python
-- Pandas
-- Scikit-learn
-- Random Forest
-- Sentence Transformers
-- RAG
-- Gemini API
-- Streamlit
+Python | Pandas | Scikit-learn | Sentence Transformers | Gemini API | Streamlit | Docker | GitHub Actions | GHCR
+
+## Notes
+
+- The model uses the Credit Card Fraud Detection dataset schema.
+- AML guidance is contextual and not evidence of suspicious activity.
+- Final investigation decisions remain human-reviewed.
 
 
 
@@ -50,20 +48,5 @@ The application successfully analyzed more than 283,000 transactions in batch mo
 
 ![Fraud & AML GenAI Assistant Dashboard](assets/fraud-aml-dashboard.png)
 
-## Project Workflow
 
-```text
-Upload CSV
-    ↓
-Fraud Detection Model
-    ↓
-Risk Scoring
-    ↓
-Prioritized Alerts
-    ↓
-AML Knowledge Retrieval
-    ↓
-AI Analyst Summary
-    ↓
-Human Analyst Review
 
