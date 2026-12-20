@@ -44,6 +44,7 @@ Python | Pandas | Scikit-learn | Sentence Transformers | Gemini API | Streamlit 
 
 
 ## Application Preview
+![Fraud & AML GenAI Assistant](fraud-aml-dashboard.png)
 
 
 
