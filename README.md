@@ -29,7 +29,7 @@ Random Forest:
 Tested on more than 200,000 transactions in a single batch.
 
 ## Application Preview
-
+![Fraud & AML GenAI Assistant](fraud-dashboard.png)
 
 ## Tech Stack
 
@@ -42,9 +42,6 @@ Python | Pandas | Scikit-learn | Sentence Transformers | Gemini API | Streamlit 
 - Final investigation decisions remain human-reviewed.
 
 
-
-## Application Preview
-![Fraud & AML GenAI Assistant](fraud-dashboard.png)
 
 
 
